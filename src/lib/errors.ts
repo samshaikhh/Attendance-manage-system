@@ -77,6 +77,10 @@ export function getReadableErrorMessage(error: unknown): string {
     // Plain error string; fall through.
   }
 
+  if (raw.toLowerCase().includes('unauthorized-domain')) {
+    const hostname = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+    return `Domain "${hostname}" is not authorized for Google Sign-In. Add it in Firebase Console → Authentication → Settings → Authorized domains.`;
+  }
   if (raw.toLowerCase().includes('popup-closed-by-user')) {
     return 'Sign-in window was closed before completing Google login.';
   }

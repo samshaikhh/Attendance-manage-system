@@ -133,3 +133,23 @@ You can review `security_spec.md` and `firestore.rules.test.ts` for the 12 adver
 5. **Cross-role protection**: While signed in as a student, manually change the URL hash to `#/mentor/students` → blocked by Access Denied screen. Attempting to read another student's document or list `students` via browser DevTools is rejected by Firestore rules (`PERMISSION_DENIED`).
 6. **Immutable identity**: A student has no UI controls to edit `role`, `studentId`, `uid`, or `email`, and Firestore rules reject any direct client update attempt.
 7. **Duplicate attendance prevention**: As a mentor, save attendance for a date twice → only one document exists per student per date (`{studentId}_{YYYY-MM-DD}`); saving again updates the existing record instead of creating a duplicate.
+
+---
+
+## Supabase Environment Variable Setup (Optional)
+
+If you want to connect your own external Supabase project later, the environment variable template and typed loader are already prepared:
+
+1. **Get your keys**: Open **Supabase Dashboard → Project Settings → API** and copy:
+   - **Project URL** → `VITE_SUPABASE_URL`
+   - **anon / publishable key** → `VITE_SUPABASE_ANON_KEY`
+2. **Local development**: Copy `.env.example` to `.env.local` (already git-ignored) and paste your values:
+   ```env
+   VITE_SUPABASE_URL="https://your-project-ref.supabase.co"
+   VITE_SUPABASE_ANON_KEY="your-anon-key"
+   ```
+   Restart the dev server after saving `.env.local`.
+3. **Netlify deployment**: Go to **Site configuration → Environment variables** in Netlify, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then trigger a redeploy.
+4. **In code**: Use `getSupabaseEnv()` or `requireSupabaseEnv()` from `src/lib/supabaseEnv.ts` (typed via `src/vite-env.d.ts`).
+5. **Security reminder**: Never prefix `SUPABASE_SERVICE_ROLE_KEY` with `VITE_`, never commit `.env.local` to Git, and always enable Row Level Security (RLS) policies on your Supabase tables before using the anon key in the browser.
+
