@@ -1,0 +1,6 @@
+{
+  "name": "ClassRoll Attendance",
+  "description": "A simple, secure Student Attendance Management System with Google sign-in, automatic Student ID generation, and separate Mentor and Student dashboards backed by Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

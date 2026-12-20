@@ -1,0 +1,167 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "A registered student profile with an auto-generated, immutable Student ID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID for self-registered students, or the document ID for mentor-added records.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Unique auto-generated Student ID (e.g., STU001, STU002).",
+          "minLength": 6,
+          "maxLength": 12,
+          "pattern": "^STU[0-9]{3,}$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Student full name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Lowercase Gmail address.",
+          "minLength": 5,
+          "maxLength": 254,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Fixed role assigned at registration. Always 'student'.",
+          "enum": ["student"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of account registration."
+        }
+      },
+      "required": ["uid", "studentId", "name", "email", "role", "createdAt"]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Daily attendance record keyed deterministically by {studentId}_{YYYY-MM-DD}.",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "description": "Associated Student ID (e.g., STU001).",
+          "minLength": 6,
+          "maxLength": 12,
+          "pattern": "^STU[0-9]{3,}$"
+        },
+        "studentUid": {
+          "type": "string",
+          "description": "Document ID / UID of the student record.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "description": "Attendance date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Daily attendance status.",
+          "enum": ["Present", "Absent", "Leave"]
+        },
+        "markedBy": {
+          "type": "string",
+          "format": "email",
+          "description": "Lowercase email of the mentor who marked or updated this record.",
+          "minLength": 5,
+          "maxLength": 254,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$"
+        },
+        "markedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when attendance was saved."
+        }
+      },
+      "required": ["studentId", "studentUid", "date", "status", "markedBy", "markedAt"]
+    },
+    "Mentor": {
+      "title": "Mentor",
+      "description": "Pre-authorized mentor allowlist managed only from the Firebase Console.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Lowercase Gmail address matching the document ID.",
+          "minLength": 5,
+          "maxLength": 254
+        },
+        "name": {
+          "type": "string",
+          "description": "Optional mentor display name.",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "required": ["email"]
+    },
+    "StudentCounter": {
+      "title": "StudentCounter",
+      "description": "Atomic sequence counter for generating STU001, STU002, ... IDs.",
+      "type": "object",
+      "properties": {
+        "lastNumber": {
+          "type": "integer",
+          "description": "Highest assigned numeric student ID suffix."
+        }
+      },
+      "required": ["lastNumber"]
+    },
+    "StudentIdLookup": {
+      "title": "StudentIdLookup",
+      "description": "Write-once lookup document guaranteeing a Student ID is never reused.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Student document ID / UID owning this Student ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": ["uid"]
+    }
+  },
+  "firestore": {
+    "/students/{studentDocId}": {
+      "schema": { "$ref": "Student" },
+      "description": "Student profile documents keyed by Firebase Auth UID (or generated ID for mentor-added records)."
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "Attendance" },
+      "description": "Attendance documents keyed deterministically as {studentId}_{YYYY-MM-DD}."
+    },
+    "/mentors/{mentorEmail}": {
+      "schema": { "$ref": "Mentor" },
+      "description": "Read-only mentor allowlist keyed by lowercase email; writable only in Firebase Console."
+    },
+    "/counters/{counterId}": {
+      "schema": { "$ref": "StudentCounter" },
+      "description": "Contains the single 'students' counter document tracking lastNumber."
+    },
+    "/studentIds/{studentId}": {
+      "schema": { "$ref": "StudentIdLookup" },
+      "description": "Immutable Student ID reservation documents preventing ID reuse."
+    }
+  }
+}
